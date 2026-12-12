@@ -1,6 +1,6 @@
 # GitHub Copilot 桌面版 · 简体中文
-
-把 [GitHub Copilot 桌面版](https://github.com/features/copilot)（Tauri + WebView2 应用）的英文界面汉化成简体中文。
+（全部由deepseek完成）
+把 [GitHub Copilot 桌面版](https://github.com/features/copilot)（Tauri + WebView2 应用）的英文界面部分汉化成简体中文。
 
 **不改原程序一个字节**：签名完好、登录态不变、快捷键不变、官方升级照常。汉化在运行时注入。
 
