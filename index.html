@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GitHub Copilot 桌面版 · 简体中文汉化</title>
+<meta name="description" content="把 GitHub Copilot 桌面版的英文界面汉化成简体中文。不改原程序一个字节，签名完好、登录态不变、官方升级照常。">
+<style>
+  :root{
+    --bg:#0d1117; --card:#161b22; --border:#30363d;
+    --fg:#e6edf3; --muted:#8b949e; --accent:#58a6ff; --green:#3fb950;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--fg);
+    font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:0 24px}
+  header{padding:88px 0 56px;text-align:center;border-bottom:1px solid var(--border)}
+  .badge{
+    display:inline-block;font-size:13px;color:var(--green);
+    border:1px solid rgba(63,185,80,.4);background:rgba(63,185,80,.08);
+    border-radius:999px;padding:4px 14px;margin-bottom:22px;letter-spacing:.02em;
+  }
+  h1{font-size:40px;line-height:1.25;margin:0 0 18px;letter-spacing:-.02em}
+  h1 .accent{color:var(--accent)}
+  .sub{font-size:18px;color:var(--muted);margin:0 auto;max-width:600px}
+  .btns{margin-top:32px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .btn{
+    display:inline-block;padding:10px 22px;border-radius:8px;text-decoration:none;
+    font-size:15px;font-weight:600;border:1px solid var(--border);
+    color:var(--fg);background:var(--card);transition:.18s;
+  }
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.primary{background:var(--green);border-color:var(--green);color:#04260f}
+  .btn.primary:hover{background:#4ac95d;color:#04260f}
+  section{padding:56px 0;border-bottom:1px solid var(--border)}
+  h2{font-size:24px;margin:0 0 26px;letter-spacing:-.01em}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .card{
+    background:var(--card);border:1px solid var(--border);
+    border-radius:12px;padding:22px;
+  }
+  .card h3{margin:0 0 8px;font-size:16px}
+  .card p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.65}
+  .ico{font-size:22px;display:block;margin-bottom:10px}
+  pre{
+    background:var(--card);border:1px solid var(--border);border-radius:10px;
+    padding:18px 20px;overflow-x:auto;font-size:14px;line-height:1.65;
+    font-family:ui-monospace,SFMono-Regular,"Cascadia Code",Consolas,monospace;
+  }
+  code{font-family:ui-monospace,SFMono-Regular,"Cascadia Code",Consolas,monospace;font-size:.92em}
+  .comment{color:#6e7681}
+  .cmd{color:var(--green)}
+  ul.plain{list-style:none;padding:0;margin:0}
+  ul.plain li{padding:7px 0 7px 26px;position:relative;color:var(--muted);font-size:15px}
+  ul.plain li::before{content:"✓";position:absolute;left:0;color:var(--green);font-weight:700}
+  ul.plain li b{color:var(--fg);font-weight:600}
+  footer{padding:44px 0 64px;text-align:center;color:var(--muted);font-size:14px}
+  footer a{color:var(--accent);text-decoration:none}
+  footer a:hover{text-decoration:underline}
+  .shot{width:100%;border-radius:12px;border:1px solid var(--border);display:block;margin-top:6px}
+  @media(max-width:600px){h1{font-size:29px}.sub{font-size:16px}header{padding:56px 0 40px}}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <span class="badge">MIT License · Windows</span>
+  <h1>GitHub Copilot 桌面版<br><span class="accent">简体中文汉化</span></h1>
+  <p class="sub">把英文界面整个变成中文。不改原程序一个字节 —— 签名完好、登录态不变、快捷键不变、官方升级照常。</p>
+  <div class="btns">
+    <a class="btn primary" href="https://github.com/LuckyE-ZZ/githubcopilot-zh-cn">查看仓库</a>
+    <a class="btn" href="#start">怎么装</a>
+  </div>
+</header>
+
+<section class="wrap">
+  <h2>它是什么样的</h2>
+  <img class="shot" src="docs/preview.png" alt="汉化后的界面截图">
+</section>
+
+<section class="wrap">
+  <h2>为什么不用改 exe</h2>
+  <p class="sub" style="text-align:left;margin-bottom:22px">
+    <code>github.exe</code> 是 600 MB+ 的 Tauri 单文件程序，前端全部 brotli 压缩塞在 PE 节区里。
+    就地替换等于重写节区、修 relocation、让 GitHub 的 Authenticode 签名失效，而且它自带自动更新，升级一次就得全部重做。
+  </p>
+  <p class="sub" style="text-align:left">所以走的是运行时注入：</p>
+  <pre><span class="comment"># 一次性：给应用开一个本地调试端口</span>
+HKLM\...\Edge\WebView2\AdditionalBrowserArguments
+  github.exe = --remote-debugging-port=9333
+
+<span class="comment"># 每次启动：注入器连上端口，把翻译引擎灌进页面</span>
+start-cn.vbs → injector.mjs → CDP → zh.mjs（词典 + 正则 + MutationObserver）
+                                    └→ dict.mjs（709 条中文词条）</pre>
+</section>
+
+<section class="wrap">
+  <h2>特点</h2>
+  <div class="grid">
+    <div class="card">
+      <span class="ico">🎯</span>
+      <h3>精确整串匹配</h3>
+      <p>词典里没有的字符串一律保持英文原样。不会译错，不会出现半截中文。</p>
+    </div>
+    <div class="card">
+      <span class="ico">🛡️</span>
+      <h3>不碰你的内容</h3>
+      <p>对话正文、代码块、Markdown、终端输出全部跳过，一个字都不改。</p>
+    </div>
+    <div class="card">
+      <span class="ico">⚡</span>
+      <h3>开销极小</h3>
+      <p>额外内存约 52 MB（占应用本体 6.8%）。每次 DOM 扫描实测 0.3 ms。</p>
+    </div>
+    <div class="card">
+      <span class="ico">🔄</span>
+      <h3>升级不失效</h3>
+      <p>原程序零改动，官方更新照常。新出现的英文补进词典即可。</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="start">
+  <h2>怎么装</h2>
+  <pre><span class="cmd">git clone</span> https://github.com/LuckyE-ZZ/githubcopilot-zh-cn.git
+<span class="cmd">cd</span> githubcopilot-zh-cn
+<span class="cmd">.\install.ps1</span>   <span class="comment"># 右键 → 使用 PowerShell 运行（会自动提权）</span></pre>
+  <p class="sub" style="text-align:left;margin-top:18px">装完双击桌面的「GitHub Copilot 中文版」。首次约 10~20 秒出中文。</p>
+  <p class="sub" style="text-align:left;margin-top:10px">卸载：<code>.\uninstall.ps1</code>，回到纯英文原版。</p>
+</section>
+
+<section class="wrap">
+  <h2>能翻到什么程度</h2>
+  <ul class="plain">
+    <li>侧边栏、工具栏、状态栏、<b>设置全部 11 个分区</b></li>
+    <li>按钮、菜单、标签、输入框占位符、<b>aria-label 与 title</b></li>
+    <li>快捷键后缀自动保留：<code>Toggle sidebar, Ctrl + B</code> → <code>折叠/展开侧边栏（Ctrl + B）</code></li>
+    <li>动态文本走正则：<code>1 of 7 complete</code> → <code>已完成 1 / 7</code></li>
+    <li>你的对话、代码、Markdown 正文 —— <b>不翻译</b></li>
+  </ul>
+</section>
+
+<footer class="wrap">
+  <p>
+    非官方汉化 · <a href="https://github.com/LuckyE-ZZ/githubcopilot-zh-cn">源码</a> ·
+    <a href="https://github.com/LuckyE-ZZ/githubcopilot-zh-cn/blob/main/LICENSE">MIT</a>
+  </p>
+  <p style="font-size:13px;margin-top:8px">
+    仅在本地通过 WebView2 调试协议注入翻译脚本，不修改、不重打包、不绕过任何授权或付费校验。<br>
+    GitHub Copilot 是 GitHub, Inc. 的商标与产品，本项目与其无关联。
+  </p>
+</footer>
+
+</body>
+</html>
