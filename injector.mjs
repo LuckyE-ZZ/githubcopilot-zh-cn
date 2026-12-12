@@ -112,19 +112,33 @@ function launchApp() {
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
-// —— 单实例锁：防止双击多次开出好几个注入器打架 ——
+// —— 单实例锁（带心跳）：避免双击多次开出好几个注入器，也避免僵尸实例永久占位 ——
 const LOCK = path.join(import.meta.dirname, 'injector.lock');
+const STALE_MS = 25000;          // 心跳超过这个时间没更新，视为僵尸
 function alive(pid) { try { process.kill(pid, 0); return true; } catch { return false; } }
-function acquireLock() {
+function lockIsLive() {
   try {
+    const st = fs.statSync(LOCK);
+    if (Date.now() - st.mtimeMs > STALE_MS) return false;   // 心跳早已停 → 僵尸
     const pid = parseInt(fs.readFileSync(LOCK, 'utf8'), 10);
-    if (pid && pid !== process.pid && alive(pid)) return false;
-  } catch { }
+    return pid > 0 && pid !== process.pid && alive(pid);
+  } catch { return false; }
+}
+function acquireLock() {
+  if (lockIsLive()) return false;
   fs.writeFileSync(LOCK, String(process.pid));
   return true;
 }
+let hb = null;
+function startHeartbeat() {
+  hb = setInterval(() => {
+    try { const now = new Date(); fs.utimesSync(LOCK, now, now); } catch { }
+  }, 8000);
+  if (hb.unref) hb.unref();
+}
 function releaseLock() {
   try {
+    if (hb) clearInterval(hb);
     if (parseInt(fs.readFileSync(LOCK, 'utf8'), 10) === process.pid) fs.unlinkSync(LOCK);
   } catch { }
 }
@@ -135,6 +149,7 @@ async function main() {
   if (!acquireLock()) {
     process.exit(0);
   }
+  startHeartbeat();
   fs.writeFileSync(LOG, '');
   log('=== GitHub Copilot 中文注入器启动 ===');
   log('词典条目: ' + Object.keys(flat).length);
@@ -186,7 +201,8 @@ async function main() {
         continue;
       }
     }
-    await sleep(2500);
+    // 已连上并注入成功 → 低频巡检即可（省 CPU：每 6 秒一次轻量探测）
+    await sleep(c && currentId ? 6000 : 2500);
   }
 }
 
