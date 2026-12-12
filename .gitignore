@@ -1,0 +1,26 @@
+# —— 不要进版本库的东西 ——
+
+# 便携 Node 运行时（约 90 MB，自己下就行，见 README）
+node.exe
+
+# 本机运行时产物
+zh.log
+injector.lock
+config.json
+
+# 授权过程的临时文件（绝不能进库）
+.token
+.credtoken
+.device.json
+
+# 截图（含账号名/本机路径，不适合公开）
+*.png
+!docs/*.png
+
+# 抓取界面文案时留下的中间产物
+_debug/
+
+# 系统垃圾
+Thumbs.db
+desktop.ini
+.DS_Store
