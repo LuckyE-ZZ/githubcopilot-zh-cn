@@ -20,7 +20,7 @@
 **要求**：Windows 10/11 + GitHub Copilot 桌面版 + Node.js 18+（或直接用现成的 `node.exe`）
 
 ```powershell
-git clone https://github.com/<你的用户名>/copilot-zh-cn.git
+git clone https://github.com/LuckyE-ZZ/copilot-zh-cn.git
 cd copilot-zh-cn
 .\install.ps1      # 右键 → 使用 PowerShell 运行（会自动提权）
 ```
